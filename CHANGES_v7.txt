@@ -1,0 +1,11 @@
+v7 - Movement / animation update
+- Walk speed 230 -> 160 (street scene 170 -> 118). Player.gd: export var speed / run_mult / accel / decel.
+- RUN: Shift dabao (speed x1.7, animation tez, kadam ki awaaz thodi tez).
+- Smooth accelerate / decelerate, diagonal par sprite baar-baar palatta nahi.
+- Naye walk cycles (front/back = south/north): Riya (tara, tara_futaba), Kou (kou, kou_jacket), Fire (north).
+  Originals: _backup_sprites/   (waapas chahiye to wahi file assets/sprites/ mein copy kar do)
+- Footstep: naya soft sound (floor/ground, 3 variants, random pitch), animation ke contact frames se sync,
+  shuru mein turant click nahi. Files: assets/audio/sfx/step_floor_*.wav, step_ground_*.wav
+- Idle saans + halki dhool (scripts/char_fx.gd, dust_puff.gd) Player aur NPC par.
+- Cutscene walk_to: pair ki animation speed tween ki speed se match.
+- tools/gen_walk.py: naye character ke liye front/back walk frames banane ki script.
