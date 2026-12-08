@@ -1,0 +1,41 @@
+# Cloud mein apne aap EXE + APK banata hai (GitHub Actions). Tumhe Godot / Android SDK install nahi karna.
+# Use: project folder (ek_wish ke andar ki sab files) GitHub repo mein daalo -> Actions tab -> "Build" -> Run workflow
+#      -> khatam hone par neeche "Artifacts" se apk / exe download karo.
+# NOTE: ye maine test nahi kiya (yahan Godot nahi hai). Fail ho to Actions ka log bhej dena.
+name: Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:3.5.3
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup
+        run: |
+          mkdir -p ~/.local/share/godot/templates
+          mv /root/.local/share/godot/templates/3.5.3.stable ~/.local/share/godot/templates/3.5.3.stable || true
+          mkdir -p build
+      - name: Windows EXE
+        run: godot -v --export "Windows Desktop" build/EkWishKeBaad.exe
+      - name: Android debug keystore + settings
+        run: |
+          keytool -keyalg RSA -genkeypair -alias androiddebugkey -keypass android -keystore /root/debug.keystore -storepass android -dname "CN=Android Debug,O=Android,C=US" -validity 9999 -deststoretype pkcs12
+          godot -v -e --quit || true
+          mkdir -p ~/.config/godot
+          S=~/.config/godot/editor_settings-3.tres
+          echo 'export/android/android_sdk_path = "/usr/lib/android-sdk"' >> $S
+          echo 'export/android/debug_keystore = "/root/debug.keystore"' >> $S
+          echo 'export/android/debug_keystore_user = "androiddebugkey"' >> $S
+          echo 'export/android/debug_keystore_pass = "android"' >> $S
+          echo 'export/android/force_system_user = false' >> $S
+          echo 'export/android/shutdown_adb_on_exit = true' >> $S
+      - name: Android APK
+        run: godot -v --export-debug "Android" build/EkWishKeBaad.apk
+      - uses: actions/upload-artifact@v3
+        with:
+          name: EkWishKeBaad-builds
+          path: build
